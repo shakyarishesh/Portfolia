@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\DemoController;
@@ -44,6 +45,11 @@ Route::get('/{legacy}', [PortfolioController::class, 'legacy'])
 Route::middleware('guest')->group(function () {
     Route::get('/admin/login', [LoginController::class, 'show'])->name('login');
     Route::post('/admin/login', [LoginController::class, 'login'])->middleware('throttle:login');
+    // Forgot password (portfolio owners only; super-admins reset via `php artisan portfolio:admin`).
+    Route::get('/admin/forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('/admin/forgot-password', [PasswordResetController::class, 'email'])->middleware('throttle:6,1')->name('password.email');
+    Route::get('/admin/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
+    Route::post('/admin/reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:6,1')->name('password.update');
 });
 Route::post('/admin/logout', [LoginController::class, 'logout'])->middleware('auth')->name('logout');
 
