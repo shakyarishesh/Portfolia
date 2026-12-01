@@ -160,9 +160,12 @@ class PortfolioController extends Controller
         }
         dispatch(function () use ($message, $to) {
             try {
-                Mail::raw(
-                    "New message from your portfolio\n\nFrom: {$message->name} <{$message->email}>\nSubject: ".($message->subject ?: '—')."\n\n{$message->message}\n\n".route('admin.messages.show', $message),
-                    fn ($mail) => $mail->to($to)->replyTo($message->email, $message->name)->subject('Portfolio: '.($message->subject ?: "message from {$message->name}"))
+                // HTML + plain-text parts; ?portfolio= makes the dashboard link open the right portfolio (see ResolveAdminPortfolio).
+                Mail::send(
+                    ['html' => 'mail.contact', 'text' => 'mail.contact-text'],
+                    ['m' => $message, 'url' => route('admin.messages.show', [$message, 'portfolio' => $message->portfolio_id])],
+                    fn ($mail) => $mail->to($to)->replyTo($message->email, $message->name)
+                        ->subject("New message from {$message->name}".($message->subject ? ": {$message->subject}" : ''))
                 );
             } catch (\Throwable $e) {
                 report($e);

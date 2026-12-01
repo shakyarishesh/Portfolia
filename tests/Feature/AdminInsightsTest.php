@@ -127,6 +127,25 @@ class AdminInsightsTest extends TestCase
         $this->assertSame(Profile::first()->email, $email->getTo()[0]->getAddress());
         $this->assertSame('r@example.test', $email->getReplyTo()[0]->getAddress());
         $this->assertStringContainsString('Are you open to a backend role?', $email->getTextBody());
+        $this->assertStringContainsString('View in your dashboard', $email->getHtmlBody());
+        $this->assertSame('New message from Recruiter: Role', $email->getSubject());
+    }
+
+    public function test_dashboard_link_in_email_opens_the_right_portfolio(): void
+    {
+        $this->post('/rishesh/contact', ['name' => 'Recruiter', 'email' => 'r@example.test', 'message' => 'Are you open to a backend role?']);
+        $message = ContactMessage::query()->sole();
+        $link = route('admin.messages.show', [$message, 'portfolio' => $message->portfolio_id]);
+
+        // Admin currently editing another portfolio: the link switches to the message's portfolio.
+        $other = \App\Models\Portfolio::provision(['name' => 'Other', 'username' => 'other-person', 'status' => 'published'], ['full_name' => 'Other', 'email' => 'o@example.test']);
+        $this->admin();
+        $this->withSession([\App\Http\Middleware\ResolveAdminPortfolio::SESSION_KEY => $other->id])->get($link)->assertOk()->assertSee('Are you open to a backend role?');
+
+        // An owner can't use ?portfolio= to reach someone else's portfolio.
+        $owner = \App\Models\User::factory()->create(['is_admin' => false]);
+        $other->update(['user_id' => $owner->id]);
+        $this->actingAs($owner)->get($link)->assertNotFound();
     }
 
     public function test_expired_csrf_token_returns_to_the_form_with_input(): void

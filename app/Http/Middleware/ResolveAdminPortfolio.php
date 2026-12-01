@@ -20,9 +20,13 @@ class ResolveAdminPortfolio
 
     public function handle(Request $request, Closure $next): Response
     {
-        $id = $request->session()->get(self::SESSION_KEY);
         $user = $request->user();
         $choices = fn () => Portfolio::query()->when($user && ! $user->is_admin, fn ($q) => $q->where('user_id', $user->id));
+        // ?portfolio=ID (links in notification emails) switches to that portfolio, if this user may edit it.
+        if ($request->query('portfolio') && ($linked = $choices()->find($request->query('portfolio')))) {
+            $request->session()->put(self::SESSION_KEY, $linked->id);
+        }
+        $id = $request->session()->get(self::SESSION_KEY);
         $portfolio = ($id ? $choices()->find($id) : null) ?? $choices()->orderBy('id')->first();
 
         if (! $portfolio) {
