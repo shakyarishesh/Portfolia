@@ -19,4 +19,16 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(fn ($request) => $request->is('api/*') || $request->expectsJson());
+        // 419 (stale CSRF token: session expired, tab restored from cache, logged out in another tab) → back to the form
+        // with what was typed and a fresh token, instead of a dead "Page expired" screen.
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpException $e, \Illuminate\Http\Request $request) {
+            if ($e->getStatusCode() !== 419 || $request->expectsJson()) {
+                return null;
+            }
+            $to = url()->previous().($request->routeIs('contact.store') ? '#contact' : '');
+
+            return redirect()->to($to)
+                ->withInput($request->except('_token', 'password', 'password_confirmation', 'cv', 'file'))
+                ->withErrors(['form' => 'Your session expired, so nothing was sent. Please submit the form again.']);
+        });
     })->create();

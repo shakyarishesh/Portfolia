@@ -38,7 +38,7 @@ class AdminInsightsTest extends TestCase
         $this->get('/rishesh', ['DNT' => '1'])->assertOk();
 
         $this->assertSame(2, PageView::count());
-        $view = PageView::where('kind', 'project')->firstOrFail();
+    $view = PageView::where('kind', 'project')->firstOrFail();
         $this->assertSame('hajir',  $view->subject);
         $this->assertSame('www.linkedin.com', $view->referrer_host);
         $this->assertSame(16, strlen($view->visitor));
@@ -127,5 +127,24 @@ class AdminInsightsTest extends TestCase
         $this->assertSame(Profile::first()->email, $email->getTo()[0]->getAddress());
         $this->assertSame('r@example.test', $email->getReplyTo()[0]->getAddress());
         $this->assertStringContainsString('Are you open to a backend role?', $email->getTextBody());
+    }
+
+    public function test_expired_csrf_token_returns_to_the_form_with_input(): void
+    {
+        // Tests skip CSRF by default; switch it back on to simulate a stale page.
+        $this->app->instance(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+            new class($this->app, $this->app['encrypter']) extends \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken
+            {
+                protected function runningUnitTests()
+                {
+                    return false;
+                }
+            });
+
+        $this->from('/rishesh')->post('/rishesh/contact', ['_token' => 'stale', 'name' => 'Recruiter', 'email' => 'r@example.test', 'message' => 'Are you open to a backend role?'])
+            ->assertRedirect('/rishesh#contact')
+            ->assertSessionHasErrors('form')
+            ->assertSessionHasInput('message', 'Are you open to a backend role?');
+        $this->assertSame(0, ContactMessage::query()->count());
     }
 }
