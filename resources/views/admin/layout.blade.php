@@ -36,36 +36,36 @@
       </form>
     @endif
     <div class="nav-group">
-      <a class="nav {{ $nav('admin.dashboard') }}" href="{{ route('admin.dashboard') }}">Dashboard</a>
+      <a class="nav {{ $nav('admin.dashboard') }}" href="{{ route('admin.dashboard') }}">@include('admin.partials.icon', ['name' => 'dashboard'])Dashboard</a>
       @if ($isAdmin)
-        <a class="nav {{ $nav('admin.portfolios.*') }}" href="{{ route('admin.portfolios.index') }}">Portfolios <span class="count">{{ $switchable->count() }}</span></a>
-        <a class="nav {{ $nav('admin.types.*') }}" href="{{ route('admin.types.index') }}">Portfolio types</a>
-        <a class="nav {{ $nav('admin.applications.*') }}" href="{{ route('admin.applications.index') }}">Applications @if ($pendingApplications)<span class="count" title="Waiting for review">{{ $pendingApplications }}</span>@endif</a>
+        <a class="nav {{ $nav('admin.portfolios.*') }}" href="{{ route('admin.portfolios.index') }}">@include('admin.partials.icon', ['name' => 'portfolios'])Portfolios <span class="count">{{ $switchable->count() }}</span></a>
+        <a class="nav {{ $nav('admin.types.*') }}" href="{{ route('admin.types.index') }}">@include('admin.partials.icon', ['name' => 'types'])Portfolio types</a>
+        <a class="nav {{ $nav('admin.applications.*') }}" href="{{ route('admin.applications.index') }}">@include('admin.partials.icon', ['name' => 'applications'])Applications @if ($pendingApplications)<span class="count" title="Waiting for review">{{ $pendingApplications }}</span>@endif</a>
       @elseif ($currentPortfolio)
-        <a class="nav {{ $nav('admin.portfolios.*') }}" href="{{ route('admin.portfolios.edit', $currentPortfolio) }}">Template &amp; settings</a>
+        <a class="nav {{ $nav('admin.portfolios.*') }}" href="{{ route('admin.portfolios.edit', $currentPortfolio) }}">@include('admin.partials.icon', ['name' => 'settings'])Template &amp; settings</a>
       @endif
-      <a class="nav {{ $nav('admin.analytics') }}" href="{{ route('admin.analytics') }}">Analytics</a>
-      @if ($currentPortfolio)<a class="nav" href="{{ route('home') }}" target="_blank" rel="noopener">View site ↗</a>@endif
+      <a class="nav {{ $nav('admin.analytics') }}" href="{{ route('admin.analytics') }}">@include('admin.partials.icon', ['name' => 'analytics'])Analytics</a>
+      @if ($currentPortfolio)<a class="nav" href="{{ route('home') }}" target="_blank" rel="noopener">@include('admin.partials.icon', ['name' => 'site'])View site</a>@endif
     </div>
     <div class="nav-group">
       <p>Profile</p>
-      <a class="nav {{ $nav('admin.profile.*') }}" href="{{ route('admin.profile.edit') }}">Personal info &amp; CV</a>
-      <a class="nav {{ $nav('admin.sections.*') }}" href="{{ route('admin.sections.index') }}">Sections &amp; order</a>
+      <a class="nav {{ $nav('admin.profile.*') }}" href="{{ route('admin.profile.edit') }}">@include('admin.partials.icon', ['name' => 'profile'])Personal info &amp; CV</a>
+      <a class="nav {{ $nav('admin.sections.*') }}" href="{{ route('admin.sections.index') }}">@include('admin.partials.icon', ['name' => 'sections'])Sections &amp; order</a>
     </div>
     <div class="nav-group">
       <p>Content</p>
       @foreach (\App\Admin\Resources::ALL as $r)
-        <a class="nav {{ request()->route('slug') === $r::SLUG ? 'active' : '' }}" href="{{ route('admin.resources.index', $r::SLUG) }}">{{ $r::label() }}</a>
+        <a class="nav {{ request()->route('slug') === $r::SLUG ? 'active' : '' }}" href="{{ route('admin.resources.index', $r::SLUG) }}">@include('admin.partials.icon', ['name' => $r::SLUG]){{ $r::label() }}</a>
       @endforeach
     </div>
     <div class="nav-group">
       <p>Updates</p>
       @if ($isAdmin)
-        <a class="nav {{ $nav('admin.imports.*') }}" href="{{ route('admin.imports.index') }}">Import conversations</a>
-        <a class="nav {{ $nav('admin.proposals.*') }}" href="{{ route('admin.proposals.index') }}">Review changes @if ($pendingProposals)<span class="count">{{ $pendingProposals }}</span>@endif</a>
+        <a class="nav {{ $nav('admin.imports.*') }}" href="{{ route('admin.imports.index') }}">@include('admin.partials.icon', ['name' => 'imports'])Import conversations</a>
+        <a class="nav {{ $nav('admin.proposals.*') }}" href="{{ route('admin.proposals.index') }}">@include('admin.partials.icon', ['name' => 'proposals'])Review changes @if ($pendingProposals)<span class="count">{{ $pendingProposals }}</span>@endif</a>
       @endif
-      <a class="nav {{ $nav('admin.audit.*') }}" href="{{ route('admin.audit.index') }}">Audit history</a>
-      <a class="nav {{ $nav('admin.messages.*') }}" href="{{ route('admin.messages.index') }}">Messages @if ($unread)<span class="count">{{ $unread }}</span>@endif</a>
+      <a class="nav {{ $nav('admin.audit.*') }}" href="{{ route('admin.audit.index') }}">@include('admin.partials.icon', ['name' => 'audit'])Audit history</a>
+      <a class="nav {{ $nav('admin.messages.*') }}" href="{{ route('admin.messages.index') }}">@include('admin.partials.icon', ['name' => 'messages'])Messages @if ($unread)<span class="count">{{ $unread }}</span>@endif</a>
     </div>
     <div class="nav-group">
       <button type="button" class="btn sm theme-toggle" data-theme-toggle aria-pressed="false">Dark mode <span data-icon aria-hidden="true"></span></button>

@@ -35,8 +35,11 @@ code, pre { font-family: var(--mono); font-size: .85em; }
 .brand span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: var(--accent-fg); font: 700 .85rem var(--mono); }
 .nav-group { margin-bottom: 16px; }
 .nav-group p { padding: 0 10px 6px; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.sidebar a.nav { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-radius: 8px; color: var(--fg); font-size: .93rem; }
+.sidebar a.nav { display: flex; gap: 10px; align-items: center; padding: 7px 10px; border-radius: 8px; color: var(--fg); font-size: .93rem; }
 .sidebar a.nav:hover { background: var(--surface-2); text-decoration: none; }
+.sidebar a.nav .nav-icon { width: 18px; height: 18px; flex: none; opacity: .8; }
+.sidebar a.nav.active .nav-icon { opacity: 1; }
+.sidebar a.nav .count { margin-left: auto; }
 .sidebar a.nav.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .count { min-width: 22px; padding: 0 7px; border-radius: 999px; background: var(--accent); color: var(--accent-fg); font-size: .72rem; font-weight: 700; text-align: center; }
 .main { min-width: 0; padding: 24px clamp(16px, 3vw, 40px) 64px; }

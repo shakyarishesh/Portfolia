@@ -39,7 +39,7 @@ class AdminInsightsTest extends TestCase
 
         $this->assertSame(2, PageView::count());
         $view = PageView::where('kind', 'project')->firstOrFail();
-        $this->assertSame('hajir', $view->subject);
+        $this->assertSame('hajir',  $view->subject);
         $this->assertSame('www.linkedin.com', $view->referrer_host);
         $this->assertSame(16, strlen($view->visitor));
         $this->assertArrayNotHasKey('ip_address', $view->getAttributes());
